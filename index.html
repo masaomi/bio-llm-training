@@ -151,14 +151,22 @@ python export.py            # writes app/weights.js</code></pre>
     tab changes with it — including the numbers in the deck, which are computed by
     <code>deck/facts.py</code> rather than typed in.</p>
 
-  <h2>The weights on Hugging Face</h2>
-  <p>Both models are exported as standard transformers repositories in
-    <a href="https://github.com/masaomi/bio-llm-training/tree/main/mini_llm/hf"><code>mini_llm/hf/</code></a> —
-    config, safetensors, tokenizer, model card and the modeling code:</p>
+  <h2>The weights, in Hugging Face format</h2>
+  <div class="warn">
+    <p><b>These weights are not on the Hugging Face Hub.</b> Nothing has been uploaded to
+    huggingface.co. What exists is the repository <i>format</i> — config, safetensors, tokenizer,
+    model card and the modeling code — kept in
+    <a href="https://github.com/masaomi/bio-llm-training/tree/main/mini_llm/hf"><code>mini_llm/hf/</code></a>
+    on GitHub. <code>from_pretrained</code> therefore needs a path, not a model id.</p>
+  </div>
+  <pre><code>git clone https://github.com/masaomi/bio-llm-training</code></pre>
   <pre><code>from transformers import AutoTokenizer, AutoModelForMaskedLM
 
-tok = AutoTokenizer.from_pretrained("mini-protein-lm-mlm")
-model = AutoModelForMaskedLM.from_pretrained("mini-protein-lm-mlm", trust_remote_code=True)</code></pre>
+path = "bio-llm-training/mini_llm/hf/mini-protein-lm-mlm"   # the encoder; -clm is the decoder
+tok = AutoTokenizer.from_pretrained(path)
+model = AutoModelForMaskedLM.from_pretrained(path, trust_remote_code=True)</code></pre>
+  <p>The decoder folder supports <code>model.generate()</code>; put the <code>&lt;memb&gt;</code> or
+    <code>&lt;cyto&gt;</code> token at the front of the prompt to steer it.</p>
 
   <h2>The course material itself</h2>
   <div class="course">

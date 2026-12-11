@@ -46,7 +46,7 @@ test proteins of `../cytoplasm_membrane_data`.
 | `app/app.js`, `app/index.html` | the interface |
 | `app/weights.js` | both trained models as text (16-bit floats, base64) |
 | `deck/` | the slide deck on how this is built, and the narrated video |
-| `hf/` | both models as Hugging Face repositories, verified against `model.py` |
+| `hf/` | both models in Hugging Face repository format — local only, not uploaded |
 | `index.html` | the landing page for the published copy |
 
 Two models are trained from the same class. The **encoder** is trained to
@@ -70,25 +70,31 @@ in, so retraining the model changes the slides too. `deck/SOURCES.md` lists wher
 `deck/kit.py`, `viz.py`, `check.py`, `render.py` and `make_narration.py` are general-purpose tools
 copied in from the author's own deck kit; they carry nothing specific to this project.
 
-## The weights on Hugging Face
+## The weights, in Hugging Face format
 
-`hf/` holds both models as standard transformers repositories — config, safetensors, tokenizer,
-model card, and the modeling code loaded through `trust_remote_code`:
+**Nothing has been uploaded to huggingface.co.** `hf/` holds both models in the Hub's repository
+format — config, safetensors, tokenizer, model card, and the modeling code loaded through
+`trust_remote_code` — so `from_pretrained` works from a path, not from a model id:
 
 ```bash
 python hf/export_hf.py        # rebuilds both folders and checks them against model.py
 ```
 
 ```python
+# from the mini_llm folder, or give the full path
 from transformers import AutoTokenizer, AutoModelForMaskedLM
 
-tok = AutoTokenizer.from_pretrained("hf/mini-protein-lm-mlm")
-model = AutoModelForMaskedLM.from_pretrained("hf/mini-protein-lm-mlm", trust_remote_code=True)
+path = "hf/mini-protein-lm-mlm"
+tok = AutoTokenizer.from_pretrained(path)
+model = AutoModelForMaskedLM.from_pretrained(path, trust_remote_code=True)
 ```
 
 The `-clm` folder is the decoder and supports `model.generate()`; start the prompt with the
-`<memb>` or `<cyto>` token to steer it. To publish:
-`huggingface-cli upload <user>/mini-protein-lm-mlm hf/mini-protein-lm-mlm .`
+`<memb>` or `<cyto>` token to steer it.
+
+To publish them one day: `hf auth login`, then
+`python hf/export_hf.py --hub-id <user>/mini-protein-lm` so that the model cards name the real
+repository, then `hf upload <user>/mini-protein-lm-mlm hf/mini-protein-lm-mlm .` for each.
 
 ## Train it yourself
 

@@ -12,6 +12,14 @@ pipeline_tag: fill-mask
 
 # mini-protein-lm-mlm — encoder, masked language modelling
 
+> **These weights are not on the Hugging Face Hub.** Nothing has been uploaded to huggingface.co.
+> This folder *is* the repository, and it lives in GitHub at
+> <https://github.com/masaomi/bio-llm-training/tree/main/mini_llm/hf/mini-protein-lm-mlm>.
+> `from_pretrained` therefore takes a path, not a model id. Re-run
+> `python hf/export_hf.py --hub-id <user>/mini-protein-lm` before uploading, so that these cards name the
+> real repository.
+
+
 A **teaching** protein language model: 835,354 parameters, 4 layers, 4 heads, width 128,
 one token per amino acid. It is small enough to read end to end, retrain in about twenty minutes on a
 laptop, and run in a web page with no installation.
@@ -42,9 +50,9 @@ Both come from one class with one difference: the decoder's attention mask hides
 ```python
 from transformers import AutoTokenizer, AutoModelForMaskedLM
 
-name = "mini-protein-lm-mlm"
-tokenizer = AutoTokenizer.from_pretrained(name)
-model = AutoModelForMaskedLM.from_pretrained(name, trust_remote_code=True).eval()
+source = "mini_llm/hf/mini-protein-lm-mlm"   # or wherever you cloned it to
+tokenizer = AutoTokenizer.from_pretrained(source)
+model = AutoModelForMaskedLM.from_pretrained(source, trust_remote_code=True).eval()
 import torch
 
 ids = tokenizer("MKRKTLPLLALVATSLFLSA", return_tensors="pt")

@@ -10,7 +10,9 @@ writes its own, and one with `filter=lfs` inside this repository would need git-
 The script then loads each one back with transformers and checks it against `model.py`,
 so the folder is never written without being verified.
 
-Upload with:  huggingface-cli upload <user>/<folder-name> hf/<folder-name> .
+Nothing is uploaded: without --hub-id the model cards say so and show how to load from a path.
+To publish:  hf auth login, then this script with --hub-id <user>/<name>, then
+             hf upload <user>/<folder-name> hf/<folder-name> .
 """
 import argparse
 import json
@@ -40,6 +42,7 @@ pipeline_tag: {pipeline}
 ---
 
 # {repo} — {role}
+{where}
 
 A **teaching** protein language model: {params} parameters, {layers} layers, {heads} heads, width {width},
 one token per amino acid. It is small enough to read end to end, retrain in about twenty minutes on a
@@ -71,9 +74,9 @@ Both come from one class with one difference: the decoder's attention mask hides
 ```python
 from transformers import AutoTokenizer, {auto_class}
 
-name = "{repo}"
-tokenizer = AutoTokenizer.from_pretrained(name)
-model = {auto_class}.from_pretrained(name, trust_remote_code=True).eval()
+{load}
+tokenizer = AutoTokenizer.from_pretrained(source)
+model = {auto_class}.from_pretrained(source, trust_remote_code=True).eval()
 {example}
 ```
 
@@ -168,7 +171,17 @@ def state_dict_for(model):
     return out
 
 
-def write_repo(out, causal, facts, name, base):
+NOT_ON_HUB = """
+> **These weights are not on the Hugging Face Hub.** Nothing has been uploaded to huggingface.co.
+> This folder *is* the repository, and it lives in GitHub at
+> <https://github.com/masaomi/bio-llm-training/tree/main/mini_llm/hf/{repo}>.
+> `from_pretrained` therefore takes a path, not a model id. Re-run
+> `python hf/export_hf.py --hub-id <user>/{base}` before uploading, so that these cards name the
+> real repository.
+"""
+
+
+def write_repo(out, causal, facts, name, base, hub_id=None):
     out.mkdir(parents=True, exist_ok=True)
     model = MiniProteinLM(causal=causal)
     model.load_state_dict(torch.load(MINI / "data" / ("decoder.pt" if causal else "encoder.pt"), map_location="cpu"))
@@ -204,8 +217,13 @@ def write_repo(out, causal, facts, name, base):
         shutil.copy(HERE / f, out / f)
 
     hist = facts["curves"]["decoder" if causal else "encoder"]
+    source = ('name = "%s-%s"' % (hub_id, "clm" if causal else "mlm") if hub_id
+              else 'source = "mini_llm/hf/%s"   # or wherever you cloned it to' % out.name)
+    if hub_id:
+        source = source.replace("name = ", "source = ")
     (out / "README.md").write_text(CARD.format(
-        repo=out.name, base=base, role="decoder, next-token prediction" if causal else "encoder, masked language modelling",
+        where="" if hub_id else NOT_ON_HUB.format(repo=out.name, base=base),
+        load=source, repo=out.name, base=base, role="decoder, next-token prediction" if causal else "encoder, masked language modelling",
         pipeline="text-generation" if causal else "fill-mask",
         auto_class="AutoModelForCausalLM" if causal else "AutoModelForMaskedLM",
         example=(CLM_EXAMPLE if causal else MLM_EXAMPLE).strip(),
@@ -252,13 +270,16 @@ def verify(out, causal, reference):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--name", default="mini-protein-lm", help="base name of the two repositories")
+    ap.add_argument("--name", default="mini-protein-lm", help="base name of the two folders")
+    ap.add_argument("--hub-id", default=None, metavar="USER/NAME",
+                    help="the Hugging Face id the weights will be uploaded to; without it the model "
+                         "cards say they are not on the Hub and show how to load from a path")
     args = ap.parse_args()
     facts = json.loads((MINI / "deck" / "facts.json").read_text())
     good = True
     for causal, suffix in ((False, "mlm"), (True, "clm")):
         out = HERE / f"{args.name}-{suffix}"
-        reference = write_repo(out, causal, facts, out.name, args.name)
+        reference = write_repo(out, causal, facts, out.name, args.name, args.hub_id)
         good &= verify(out, causal, reference)
         print("  %-26s %s" % ("", ", ".join(sorted(p.name for p in out.iterdir()))))
     if not good:
