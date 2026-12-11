@@ -3,166 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mini Protein LM — a companion to Biological LLMs for Bioinformatics</title>
-<meta name="description" content="A protein language model small enough to read, retrain in twenty minutes and run in a browser. Built alongside the SIB course Biological LLMs for Bioinformatics.">
+<title>Mini Protein LM</title>
+<link rel="canonical" href="https://masaomi.github.io/bio-llm-training/">
+<meta http-equiv="refresh" content="0; url=../">
 <style>
-:root {
-  color-scheme: light;
-  --bg: #f4f2ec; --surface: #ffffff; --line: #dedbd2;
-  --text: #191919; --dim: #666666; --accent: #257de0; --warm: #f47230;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root { color-scheme: dark; --bg: #101010; --surface: #191919; --line: #3a3a3a;
-          --text: #efefef; --dim: #9c9c9c; --accent: #338ced; --warm: #e76624; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
-.wrap { max-width: 940px; margin: 0 auto; padding: 0 20px 72px; }
-header { padding: 56px 0 10px; }
-h1 { font: 600 42px/1.1 var(--serif); margin: 0 0 10px; letter-spacing: -0.015em; }
-.tag { font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); margin: 0 0 14px; }
-.lede { font-size: 19px; color: var(--dim); max-width: 64ch; margin: 0 0 8px; }
-h2 { font: 600 23px/1.2 var(--serif); margin: 44px 0 12px; }
-p { max-width: 72ch; }
-a { color: var(--accent); }
-.facts { display: flex; flex-wrap: wrap; gap: 26px; margin: 26px 0 0; font-size: 13px; color: var(--dim); }
-.facts b { display: block; font: 600 25px/1.1 var(--mono); color: var(--text); letter-spacing: -0.02em; }
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 18px 0 0; }
-.card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
-        padding: 20px 22px; text-decoration: none; color: inherit; transition: border-color .15s, transform .15s; }
-.card:hover { border-color: var(--accent); transform: translateY(-2px); }
-.card h3 { font: 600 19px/1.25 var(--sans); margin: 0 0 6px; }
-.card p { font-size: 14.5px; color: var(--dim); margin: 0; }
-.card .go { display: inline-block; margin-top: 10px; font: 600 13px var(--mono); color: var(--accent); }
-video { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #001428; display: block; }
-figure { margin: 18px 0 0; }
-figcaption { font-size: 13.5px; color: var(--dim); margin-top: 8px; }
-table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin-top: 10px; }
-th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 12px; letter-spacing: .04em; color: var(--dim); font-weight: 600; text-transform: uppercase; }
-td.num { font-family: var(--mono); font-size: 13.5px; text-align: right; }
-code { font: 13.5px var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
-pre { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; }
-pre code { border: 0; background: none; padding: 0; font-size: 13px; line-height: 1.7; }
-.warn { border-left: 3px solid var(--warm); padding: 2px 0 2px 16px; margin: 18px 0; color: var(--dim); }
-.warn b { color: var(--text); }
-ul { padding-left: 22px; max-width: 72ch; }
-li { margin: 5px 0; }
-footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--dim); }
-img.shot { width: 100%; border: 1px solid var(--line); border-radius: 10px; display: block; }
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+       background: #f4f2ec; color: #191919; text-align: center;
+       font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { body { background: #101010; color: #efefef; } }
+a { color: #257de0; }
+p { margin: 6px 0; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <p class="tag">Self-study companion · SIB · Biological LLMs for Bioinformatics</p>
-    <h1>Mini Protein LM</h1>
-    <p class="lede">A protein language model small enough to read end to end, retrain in about twenty
-      minutes on a laptop, and run by opening a web page. It walks through the six ideas of the course
-      on one model you can take apart.</p>
-    <div class="facts">
-      <div><b>0.84 M</b>parameters</div>
-      <div><b>4 × 4</b>layers × heads</div>
-      <div><b>26</b>tokens</div>
-      <div><b>0</b>installation</div>
-    </div>
-  </header>
-
-  <div class="cards">
-    <a class="card" href="app/index.html">
-      <h3>Open the app →</h3>
-      <p>Six tabs: tokens, masked prediction, embeddings, attention, classification, generation.
-        The model runs in your browser; nothing is sent anywhere.</p>
-      <span class="go">app/index.html</span>
-    </a>
-    <a class="card" href="deck/deck.html">
-      <h3>How it was built →</h3>
-      <p>A slide deck on the architecture, the pipeline and what each tab shows. Press
-        <kbd>↑</kbd> for the index, <kbd>→</kbd> to advance.</p>
-      <span class="go">deck/deck.html</span>
-    </a>
-    <a class="card" href="https://github.com/masaomi/bio-llm-training/tree/main/mini_llm">
-      <h3>Read the code →</h3>
-      <p>The architecture is 95 lines of PyTorch; the browser port is 186 lines of JavaScript,
-        checked against PyTorch to 10⁻⁵.</p>
-      <span class="go">github.com/masaomi</span>
-    </a>
-  </div>
-
-  <h2>Eight minutes on how it works</h2>
-  <figure>
-    <video controls preload="metadata" poster="docs/app_embeddings.png">
-      <source src="deck/video/mini_protein_lm.mp4" type="video/mp4">
-      Your browser cannot play this video.
-      <a href="deck/video/mini_protein_lm.mp4">Download it instead.</a>
-    </video>
-    <figcaption>English narration, subtitles included.
-      Separate subtitle file: <a href="deck/video/mini_protein_lm.srt">.srt</a>.
-      The same content is in the <a href="deck/deck.html">slide deck</a>.</figcaption>
-  </figure>
-
-  <h2>What the six tabs line up with</h2>
-  <table>
-    <tr><th>Tab</th><th>What you can see</th><th>In the course</th></tr>
-    <tr><td><b>Tokens</b></td><td>a sequence becoming integers; the 26-token vocabulary</td><td>slides 02 · nb01</td></tr>
-    <tr><td><b>Masked prediction</b></td><td>hide any residue, see the 20 probabilities</td><td>slides 03 · nb02</td></tr>
-    <tr><td><b>Embeddings</b></td><td>which amino acids the model treats alike, before and after training</td><td>slides 03 · nb02</td></tr>
-    <tr><td><b>Attention</b></td><td>all 16 heads; encoder beside decoder</td><td>slides 03 · nb02</td></tr>
-    <tr><td><b>Classify</b></td><td>cytoplasm or membrane, with each residue's contribution</td><td>slides 04 · nb02, nb03</td></tr>
-    <tr><td><b>Generate</b></td><td>a control token steering the output, scored by perplexity</td><td>nb04</td></tr>
-  </table>
-  <p>Every tab carries three experiments to try and a switch between the trained weights and random ones.</p>
-
-  <h2>What it can and cannot do</h2>
-  <table>
-    <tr><th>Representation</th><th>Parameters</th><th class="num">Accuracy</th><th class="num">ROC AUC</th></tr>
-    <tr><td>Amino-acid composition</td><td>–</td><td class="num">80.0 %</td><td class="num">0.84</td></tr>
-    <tr><td>Mini encoder, random weights</td><td>0.84 M</td><td class="num">85.8 %</td><td class="num">0.91</td></tr>
-    <tr><td><b>Mini encoder, pretrained</b></td><td>0.84 M</td><td class="num"><b>90.0 %</b></td><td class="num"><b>0.96</b></td></tr>
-    <tr><td>ESM-2 8M (the model of nb02)</td><td>7.4 M</td><td class="num">97.5 %</td><td class="num">0.97</td></tr>
-  </table>
-  <figcaption>Cytoplasm or membrane, a logistic head on frozen representations, tested on the 120
-    proteins of the course dataset. One protein is 0.8 points.</figcaption>
-
-  <div class="warn">
-    <p><b>This is a teaching model, not an analysis tool.</b> The smallest ESM-2 is about ten times larger
-    and saw roughly a thousand times more sequences. Relatives of the test proteins sit in the training
-    data of every row above, so every number is optimistic. Generated sequences are untested samples.
-    For real work, use the models of the course.</p>
-  </div>
-
-  <h2>Train it yourself</h2>
-  <pre><code>git clone https://github.com/masaomi/bio-llm-training
-cd bio-llm-training/mini_llm
-python -m venv .venv &amp;&amp; source .venv/bin/activate
-pip install torch numpy scikit-learn
-
-python fetch_data.py        # ~60 000 proteins from UniProt
-python train.py             # encoder — about 20 min on a laptop GPU, 35 on a CPU
-python train.py --causal    # decoder
-python export.py            # writes app/weights.js</code></pre>
-  <p>Then reload the app. Change the width or the number of layers in <code>model.py</code> and every
-    tab changes with it — including the numbers in the deck, which are computed by
-    <code>deck/facts.py</code> rather than typed in.</p>
-
-  <h2>The weights on Hugging Face</h2>
-  <p>Both models are exported as standard transformers repositories in
-    <a href="https://github.com/masaomi/bio-llm-training/tree/main/mini_llm/hf"><code>hf/</code></a> —
-    config, safetensors, tokenizer, model card and the modeling code:</p>
-  <pre><code>from transformers import AutoTokenizer, AutoModelForMaskedLM
-
-tok = AutoTokenizer.from_pretrained("mini-protein-lm-mlm")
-model = AutoModelForMaskedLM.from_pretrained("mini-protein-lm-mlm", trust_remote_code=True)</code></pre>
-
-  <footer>
-    A fork of the SIB course repository
-    <a href="https://github.com/sib-swiss/bio-llm-training">sib-swiss/bio-llm-training</a> (CC BY 4.0).
-    The <code>mini_llm/</code> folder is an unofficial addition; the course slides and notebooks remain
-    the reference. Pretraining sequences from UniProtKB (CC BY 4.0).
-  </footer>
+<div>
+  <p>Mini Protein LM now lives at the top of this site.</p>
+  <p><a href="../">Go there →</a></p>
 </div>
+<script>location.replace("../");</script>
 </body>
 </html>
