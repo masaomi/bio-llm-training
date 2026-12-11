@@ -1,0 +1,14 @@
+{
+ "slide": 7,
+ "text_sha256": "118acfbd32dfb87c649a87274dbf0f02c7f520f31d30607271f91a43eceb9117",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 7 — pretraining made visible",
+ "made_at": "2026-12-11T14:40:40",
+ "spoken_characters": 602,
+ "seconds": 57.53,
+ "audio_tokens": 1439,
+ "text_tokens": 156,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

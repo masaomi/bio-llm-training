@@ -1,0 +1,14 @@
+{
+ "slide": 6,
+ "text_sha256": "5c5a74924d00828d103d68cf2624ace4735e2391bbf1156287944b760b2c0eb7",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 6 — the forward pass in the page",
+ "made_at": "2026-12-11T14:40:24",
+ "spoken_characters": 514,
+ "seconds": 43.85,
+ "audio_tokens": 1097,
+ "text_tokens": 141,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

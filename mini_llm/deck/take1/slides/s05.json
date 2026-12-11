@@ -1,0 +1,14 @@
+{
+ "slide": 5,
+ "text_sha256": "f87c67c917e13f43021240c257227a345a770f931423ff81ac3773eabce6fa03",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 5 — four commands",
+ "made_at": "2026-12-11T14:40:11",
+ "spoken_characters": 504,
+ "seconds": 47.7,
+ "audio_tokens": 1193,
+ "text_tokens": 131,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

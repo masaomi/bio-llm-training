@@ -1,0 +1,11 @@
+{"at": "2026-12-11T14:39:11", "slide": 1, "ok": true, "request_seconds": 9.0, "audio_tokens": 636, "text_tokens": 93, "wav_bytes": 1227440}
+{"at": "2026-12-11T14:39:31", "slide": 2, "ok": true, "request_seconds": 12.9, "audio_tokens": 1139, "text_tokens": 138, "wav_bytes": 2194160}
+{"at": "2026-12-11T14:39:42", "slide": 3, "ok": true, "request_seconds": 10.8, "audio_tokens": 887, "text_tokens": 100, "wav_bytes": 1709840}
+{"at": "2026-12-11T14:39:57", "slide": 4, "ok": true, "request_seconds": 15.6, "audio_tokens": 1380, "text_tokens": 166, "wav_bytes": 2656400}
+{"at": "2026-12-11T14:40:11", "slide": 5, "ok": true, "request_seconds": 13.5, "audio_tokens": 1193, "text_tokens": 131, "wav_bytes": 2297360}
+{"at": "2026-12-11T14:40:24", "slide": 6, "ok": true, "request_seconds": 12.8, "audio_tokens": 1097, "text_tokens": 141, "wav_bytes": 2112560}
+{"at": "2026-12-11T14:40:40", "slide": 7, "ok": true, "request_seconds": 15.9, "audio_tokens": 1439, "text_tokens": 156, "wav_bytes": 2769200}
+{"at": "2026-12-11T14:40:55", "slide": 8, "ok": true, "request_seconds": 15.1, "audio_tokens": 1315, "text_tokens": 155, "wav_bytes": 2531600}
+{"at": "2026-12-11T14:41:07", "slide": 9, "ok": true, "request_seconds": 11.7, "audio_tokens": 954, "text_tokens": 106, "wav_bytes": 1838480}
+{"at": "2026-12-11T14:41:20", "slide": 10, "ok": true, "request_seconds": 12.9, "audio_tokens": 1129, "text_tokens": 140, "wav_bytes": 2174000}
+{"at": "2026-12-11T14:41:29", "slide": 11, "ok": true, "request_seconds": 9.0, "audio_tokens": 665, "text_tokens": 79, "wav_bytes": 1284080}

@@ -1,0 +1,14 @@
+{
+ "slide": 11,
+ "text_sha256": "6bada92c5dc13afb87792833a363da95c151c3ba94f4ed201c2ec637509fbff2",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 11 — where it lives",
+ "made_at": "2026-12-11T14:41:29",
+ "spoken_characters": 257,
+ "seconds": 26.59,
+ "audio_tokens": 665,
+ "text_tokens": 79,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

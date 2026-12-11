@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biological LLMs for Bioinformatics — course material (fork)</title>
+<meta name="description" content="Browsable copy of the SIB course Biological LLMs for Bioinformatics, plus Mini Protein LM, a small model you can open.">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f2ec; --surface: #ffffff; --line: #dedbd2;
+  --text: #191919; --dim: #666666; --accent: #257de0; --warm: #f47230;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --bg: #101010; --surface: #191919; --line: #3a3a3a;
+          --text: #efefef; --dim: #9c9c9c; --accent: #338ced; --warm: #e76624; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--sans); }
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 20px 72px; }
+header { padding: 56px 0 6px; }
+h1 { font: 600 38px/1.15 var(--serif); margin: 0 0 10px; letter-spacing: -0.015em; }
+.tag { font: 600 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--warm); margin: 0 0 14px; }
+.lede { font-size: 18px; color: var(--dim); max-width: 66ch; margin: 0; }
+h2 { font: 600 21px/1.2 var(--serif); margin: 42px 0 10px; }
+p { max-width: 70ch; }
+a { color: var(--accent); }
+ul { padding-left: 22px; max-width: 70ch; }
+li { margin: 7px 0; }
+li .what { color: var(--dim); }
+.hero { display: block; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--warm);
+        border-radius: 10px; padding: 22px 24px; text-decoration: none; color: inherit; margin-top: 22px; }
+.hero:hover { border-color: var(--accent); border-left-color: var(--warm); }
+.hero h3 { font: 600 21px/1.25 var(--sans); margin: 0 0 6px; }
+.hero p { font-size: 15px; color: var(--dim); margin: 0; }
+.hero .go { display: inline-block; margin-top: 12px; font: 600 13px var(--mono); color: var(--accent); }
+code { font: 13.5px var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+footer { margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--dim); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="tag">Fork · not the official course site</p>
+    <h1>Biological LLMs for Bioinformatics</h1>
+    <p class="lede">A browsable copy of the SIB course material, kept by a participant, with one addition:
+      a protein language model small enough to open up.</p>
+  </header>
+
+  <a class="hero" href="mini_llm/">
+    <h3>Mini Protein LM — the addition →</h3>
+    <p>0.84 M parameters, trained from scratch in twenty minutes, running in your browser.
+      Six tabs that line up with the six ideas of the course, a slide deck on how it is built,
+      and an eight-minute narrated video.</p>
+    <span class="go">mini_llm/</span>
+  </a>
+
+  <h2>Course slides</h2>
+  <p>The decks below are the course's own Marp slides, served as HTML. Press <kbd>→</kbd> to advance.</p>
+  <ul>
+    <li><a href="slides/01_intro_landscape.html">01 — Intro and the landscape</a>
+      <span class="what">· what biological language models are, and where they came from</span></li>
+    <li><a href="slides/02_tokenization_architectures.html">02 — Tokenization and architectures</a>
+      <span class="what">· k-mers, sub-words, encoder-only and decoder-only</span></li>
+    <li><a href="slides/03_embeddings_attention.html">03 — Embeddings and attention</a>
+      <span class="what">· what the layers carry, and how to read an attention map</span></li>
+    <li><a href="slides/04_fine_tuning.html">04 — Fine-tuning</a>
+      <span class="what">· full fine-tuning, LoRA, and probing before and after</span></li>
+  </ul>
+
+  <h2>Notebooks</h2>
+  <p>These need a GPU; the course suggests Google Colab or Kaggle. They open on GitHub, and from there
+    in Colab.</p>
+  <ul>
+    <li><a href="https://github.com/sib-swiss/bio-llm-training/blob/main/notebooks/nb01_Intro_to_HuggingFace_and_tokenization.ipynb">nb01</a>
+      <span class="what">· Hugging Face, datasets and tokenization</span></li>
+    <li><a href="https://github.com/sib-swiss/bio-llm-training/blob/main/notebooks/nb02_embedding_and_attention.ipynb">nb02</a>
+      <span class="what">· ESM-2: embeddings, attention, a classifier on frozen features</span></li>
+    <li><a href="https://github.com/sib-swiss/bio-llm-training/blob/main/notebooks/nb03_fine_tuning.ipynb">nb03</a>
+      <span class="what">· fine-tuning DNABERT on promoters</span>
+      · <a href="https://github.com/sib-swiss/bio-llm-training/blob/main/notebooks/nb03b_fine_tuning_lora.ipynb">nb03b</a>
+      <span class="what">with LoRA</span></li>
+    <li><a href="https://github.com/sib-swiss/bio-llm-training/blob/main/notebooks/nb04_rexzyme_enzyme_generation.ipynb">nb04</a>
+      <span class="what">· designing enzymes from a reaction with REXzyme</span></li>
+  </ul>
+
+  <footer>
+    The course material is by the SIB Swiss Institute of Bioinformatics and its authors, under CC BY 4.0:
+    <a href="https://github.com/sib-swiss/bio-llm-training">sib-swiss/bio-llm-training</a> ·
+    <a href="https://www.sib.swiss/training/course/20261211_BLLMS">course page</a>.
+    This is a personal fork; <code>mini_llm/</code> and this page are not part of the official material.
+  </footer>
+</div>
+</body>
+</html>

@@ -30,6 +30,10 @@ npx --yes @marp-team/marp-cli slides/01_intro_landscape.md -o slides/01_intro_la
 Please re-compile and commit the `.html` together with any change to a deck.
 The full plan for the decks (topics, schedule, sources) is in [`slides/slide_plan.md`](slides/slide_plan.md).
 
+## after the course: a small model to open up
+
+[`mini_llm/`](mini_llm/) holds a protein language model small enough to read, retrain and run in a browser. Open [`mini_llm/app/index.html`](mini_llm/app/index.html) to revise tokenization, masked prediction, embeddings, attention, classification and generation on one model, without installing anything. It is a teaching model, not an analysis tool; see its [README](mini_llm/README.md).
+
 ---
 
 Any contribution to this course material is highly appreciated 👍. 

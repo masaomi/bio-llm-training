@@ -1,0 +1,14 @@
+{
+ "slide": 4,
+ "text_sha256": "af08a3441106c49f6651f68c6238299acfa45a39857070394c143107ef6d114f",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 4 — one class, two models",
+ "made_at": "2026-12-11T14:39:57",
+ "spoken_characters": 587,
+ "seconds": 55.18,
+ "audio_tokens": 1380,
+ "text_tokens": 166,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

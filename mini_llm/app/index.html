@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini Protein LM — the course in one small model</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f2ec; --surface-1: #ffffff; --surface-2: #f8f7f3; --line: #dedbd2;
+  --text-primary: #191919; --text-secondary: #666666;
+  --series-1: #257de0; --series-2: #f47230; --series-3: #00b894;
+  --aa-hydrophobic: #f47230; --aa-polar: #00b894; --aa-positive: #257de0; --aa-negative: #257de0; --aa-special: #8a8a8a;
+  --heat-0: #ffffff; --heat-1: #cce3fd; --heat-2: #84b9f3; --heat-3: #338ced; --heat-4: #1757ac; --heat-5: #0e3d7e;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    color-scheme: dark;
+    --bg: #101010; --surface-1: #191919; --surface-2: #222222; --line: #3a3a3a;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+    --aa-hydrophobic: #e76624; --aa-polar: #00a888; --aa-positive: #338ced; --aa-negative: #338ced; --aa-special: #7d7d7d;
+    --heat-0: #191919; --heat-1: #0e3d7e; --heat-2: #1757ac; --heat-3: #338ced; --heat-4: #84b9f3; --heat-5: #cce3fd;
+  }
+}
+:root[data-theme=dark] {
+  color-scheme: dark;
+  --bg: #101010; --surface-1: #191919; --surface-2: #222222; --line: #3a3a3a;
+  --text-primary: #efefef; --text-secondary: #9c9c9c;
+  --series-1: #338ced; --series-2: #e76624; --series-3: #00a888;
+  --aa-hydrophobic: #e76624; --aa-polar: #00a888; --aa-positive: #338ced; --aa-negative: #338ced; --aa-special: #7d7d7d;
+  --heat-0: #191919; --heat-1: #0e3d7e; --heat-2: #1757ac; --heat-3: #338ced; --heat-4: #84b9f3; --heat-5: #cce3fd;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font: 15px/1.5 var(--sans); }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 60px; }
+header { padding: 28px 0 14px; display: flex; gap: 24px; align-items: flex-end; flex-wrap: wrap; justify-content: space-between; }
+h1 { font: 600 30px/1.1 var(--serif); margin: 0 0 6px; letter-spacing: -0.01em; }
+header p { margin: 0; color: var(--text-secondary); max-width: 62ch; }
+.facts { display: flex; gap: 18px; font-size: 12.5px; color: var(--text-secondary); }
+.facts b { display: block; font: 600 19px/1.2 var(--mono); color: var(--text-primary); }
+h2 { font: 600 20px/1.2 var(--serif); margin: 0 0 4px; }
+h3 { font: 600 13px/1.3 var(--sans); margin: 0 0 8px; letter-spacing: 0.02em; }
+.lede { color: var(--text-secondary); margin: 0 0 16px; max-width: 78ch; }
+.nb { font: 600 11px/1 var(--mono); border: 1px solid var(--line); border-radius: 3px; padding: 3px 6px; margin-left: 8px; color: var(--text-secondary); vertical-align: 3px; white-space: nowrap; }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* sequence bar */
+.seqbar { display: grid; grid-template-columns: 250px 1fr; gap: 12px; align-items: start; margin-bottom: 14px; }
+@media (max-width: 820px) { .seqbar { grid-template-columns: 1fr; } }
+.seqbar label { font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 4px; }
+select, textarea, input[type=text], button { font: inherit; color: inherit; }
+select, textarea, input[type=text] { width: 100%; background: var(--surface-1); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+textarea { font: 13px/1.45 var(--mono); height: 68px; resize: vertical; word-break: break-all; }
+.meta { font-size: 12px; color: var(--text-secondary); margin-top: 4px; }
+button { background: var(--text-primary); color: var(--surface-1); border: 0; border-radius: 6px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+button.ghost { background: transparent; color: var(--text-primary); border: 1px solid var(--line); font-weight: 500; }
+button:disabled { opacity: 0.5; cursor: default; }
+:focus-visible { outline: 2px solid var(--series-1); outline-offset: 2px; }
+
+/* tabs */
+nav { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }
+nav button { background: none; color: var(--text-secondary); border-radius: 0; padding: 10px 14px; font-weight: 500; border-bottom: 2px solid transparent; white-space: nowrap; }
+nav button[aria-selected=true] { color: var(--text-primary); border-bottom-color: var(--text-primary); font-weight: 600; }
+nav button span { font: 11px var(--mono); margin-right: 6px; opacity: 0.7; }
+section[role=tabpanel] { display: none; }
+section[role=tabpanel].on { display: block; }
+
+/* tokens & residues */
+.chips { display: flex; flex-wrap: wrap; gap: 3px; }
+.chip { font: 13px/1 var(--mono); text-align: center; border: 1px solid var(--line); border-radius: 4px; padding: 5px 0 4px; min-width: 27px; background: var(--surface-2); }
+.chip small { display: block; font-size: 9.5px; color: var(--text-secondary); margin-top: 4px; }
+.chip.special { min-width: 0; padding-left: 6px; padding-right: 6px; border-style: dashed; }
+.residues { font: 14px/1 var(--mono); display: flex; flex-wrap: wrap; gap: 10px 12px; }
+.residues .grp { display: inline-flex; flex-direction: column; gap: 2px; }
+.residues .grp > span { display: flex; }
+.residues button { all: unset; cursor: pointer; width: 17px; height: 24px; line-height: 24px; text-align: center; border-radius: 3px; }
+.residues button:hover { background: var(--surface-2); outline: 1px solid var(--line); }
+.residues button:focus-visible { outline: 2px solid var(--series-1); }
+.residues button.masked { background: var(--text-primary); color: var(--surface-1); font-weight: 700; }
+.residues i { font: 9px var(--mono); color: var(--text-secondary); font-style: normal; padding-left: 5px; }
+.seqtext { font: 13px/1.5 var(--mono); word-break: break-all; }
+.dot.sq { border-radius: 2px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; color: var(--text-secondary); margin: 2px 0 8px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); letter-spacing: 0.03em; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 12.5px; }
+tr.me td { font-weight: 600; }
+.note { font-size: 13px; color: var(--text-secondary); margin: 10px 0 0; max-width: 80ch; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 20px; align-items: flex-end; margin-bottom: 14px; }
+.controls label { font-size: 12px; color: var(--text-secondary); display: block; }
+.controls select, .controls input[type=text] { width: auto; min-width: 150px; margin-top: 4px; display: block; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 4px; }
+.seg button { background: var(--surface-1); color: var(--text-primary); border-radius: 0; font-weight: 500; padding: 7px 12px; }
+.seg button[aria-pressed=true] { background: var(--text-primary); color: var(--surface-1); }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--text-secondary); font: 11px var(--sans); }
+svg text.strong { fill: var(--text-primary); font-weight: 600; }
+.heads { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.heads figure { margin: 0; cursor: pointer; border: 2px solid transparent; border-radius: 5px; padding: 3px; }
+.heads figure[aria-current=true] { border-color: var(--text-primary); }
+.heads canvas, #attBig { width: 100%; aspect-ratio: 1; display: block; image-rendering: pixelated; border: 1px solid var(--line); background: var(--heat-0); }
+.heads figcaption { font: 10.5px var(--mono); color: var(--text-secondary); margin-top: 3px; }
+.ramp { height: 8px; border-radius: 2px; background: linear-gradient(90deg, var(--heat-0), var(--heat-1), var(--heat-2), var(--heat-3), var(--heat-4), var(--heat-5)); border: 1px solid var(--line); }
+.rampl { display: flex; justify-content: space-between; font: 10.5px var(--mono); color: var(--text-secondary); }
+.big { font: 600 44px/1 var(--mono); letter-spacing: -0.02em; }
+.meter { height: 10px; border-radius: 5px; background: var(--series-1); overflow: hidden; margin: 10px 0 4px; }
+.meter div { height: 100%; background: var(--series-2); border-right: 2px solid var(--surface-1); }
+.gen { border-top: 1px solid var(--line); padding: 12px 0; }
+.gen:first-child { border-top: 0; padding-top: 0; }
+.gen .stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+.gen .stats b { color: var(--text-primary); font-family: var(--mono); }
+#tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); font-size: 12px; line-height: 1.35; padding: 6px 8px; border-radius: 5px; max-width: 280px; z-index: 10; display: none; }
+#busy { font-size: 12px; color: var(--text-secondary); min-height: 18px; }
+footer { margin-top: 36px; font-size: 12.5px; color: var(--text-secondary); }
+code { font: 12.5px var(--mono); background: var(--surface-2); border: 1px solid var(--line); border-radius: 3px; padding: 1px 4px; }
+ul { padding-left: 20px; margin: 6px 0; }
+.try { border-left: 3px solid var(--text-primary); background: var(--surface-1); border-radius: 0 8px 8px 0; padding: 10px 16px 10px 14px; margin: 0 0 16px; max-width: 900px; }
+.try b { font: 600 12px var(--sans); letter-spacing: 0.06em; text-transform: uppercase; }
+.try ol { margin: 4px 0 6px; padding-left: 20px; }
+.try li { margin: 2px 0; }
+.try .where { font-size: 12.5px; color: var(--text-secondary); }
+.wrow { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; }
+.wrow .seg { margin-top: 0; } .wrow .seg button { padding: 5px 10px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mini Protein LM</h1>
+      <p>A protein language model small enough to read, train and run in this page. It walks through the course notebooks with one model you can open up: nothing is sent anywhere, the weights are in the file next to this one.</p>
+    </div>
+    <div class="facts" id="facts"></div>
+  </header>
+
+  <div class="seqbar">
+    <div>
+      <label for="example">Example protein (from the course dataset, not used in training)</label>
+      <select id="example"></select>
+      <div class="meta" id="exmeta"></div>
+    </div>
+    <div>
+      <label for="seq">Sequence used in every tab — paste your own (20 standard amino acids, up to 300)</label>
+      <textarea id="seq" spellcheck="false"></textarea>
+      <div class="meta"><span id="seqmeta"></span> <span id="busy"></span></div>
+    </div>
+  </div>
+
+  <nav role="tablist" id="tabs"></nav>
+
+  <section role="tabpanel" id="p-tokens">
+    <h2>From letters to numbers <span class="nb">nb01 · tokenization</span></h2>
+    <p class="lede">The model never sees letters. The tokenizer turns the sequence into a list of integers; this one uses the simplest possible scheme, one token per amino acid, like ESM-2. (DNABERT in nb01 and nb03 groups nucleotides into k-mers or learned sub-words instead.)</p>
+    <div class="try"><b>Try this</b><ol>
+      <li>Count the tokens: where do the two extra ones come from?</li>
+      <li>Paste a DNA sequence such as <code>ATGGCCGGT</code>. The tokenizer accepts it. What does the model think it is reading, and what does that tell you about choosing the right model for your data?</li>
+      <li>Compare this vocabulary of 26 with the vocabulary size you printed for DNABERT-2 in nb01. What does a larger vocabulary buy, and what does it cost?</li></ol>
+      <span class="where">In the course: slides 02 (tokenization and architectures) · nb01, “Tokeniser”</span></div>
+    <div class="card"><h3 id="tokcount"></h3><div class="chips" id="chips"></div></div>
+    <div class="card" style="margin-top:16px"><h3>The whole vocabulary: 26 tokens</h3><div class="chips" id="vocab"></div>
+      <p class="note">Special tokens: <code>&lt;cls&gt;</code> starts a sequence, <code>&lt;eos&gt;</code> ends it, <code>&lt;pad&gt;</code> fills a batch, <code>&lt;mask&gt;</code> hides a residue during training. <code>&lt;cyto&gt;</code> and <code>&lt;memb&gt;</code> are control tags used only by the generator (last tab).</p></div>
+  </section>
+
+  <section role="tabpanel" id="p-mask">
+    <h2>Guess the hidden residue <span class="nb">nb02 · masked prediction</span></h2>
+    <p class="lede">The encoder was trained on one task only: 15 % of the residues are hidden and it must recover them from the rest. Click any residue to hide it and see what the model expects there.</p>
+    <div class="try"><b>Try this</b><ol>
+      <li>Hide a residue in the middle of a hydrophobic stretch, then one among charged residues. How do the top predictions change?</li>
+      <li>Hide residue 1. Why is the model suddenly so sure?</li>
+      <li>Switch the weights to “before training”. What does a model that knows nothing predict?</li></ol>
+      <span class="where">In the course: slides 03 (embeddings and attention) · nb02, “Predicting a masked amino acid”</span></div>
+    <div class="wrow"><span>Weights</span><div class="seg wsel"><button data-w="trained">after training</button><button data-w="random">before training (random)</button></div></div>
+    <div class="grid2">
+      <div class="card"><h3>Click a residue to mask it</h3><div class="residues" id="residues"></div></div>
+      <div class="card"><h3 id="masktitle">Predicted amino acid at the masked position</h3><div id="maskchart"></div><p class="note" id="masknote"></p></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-embed">
+    <h2>What the model learned <span class="nb">nb02 · embeddings</span></h2>
+    <p class="lede">Nobody told the model about chemistry or cell biology. Left: how similar its 20 amino-acid input vectors are to one another. Right: one vector per protein (the average of its residue embeddings), squeezed to two dimensions, for the 120 proteins of the course dataset. These proteins were not used for pretraining.</p>
+    <div class="try"><b>Try this</b><ol>
+      <li>Left: find the dark blocks. Which amino acids did the model group, and would a biochemist agree? Then switch to “before training”.</li>
+      <li>Right: the membrane proteins split into a tight group and a scattered rest. Hover over both. What kind of membrane protein is in each?</li>
+      <li>Click an orange point that sits among the blue ones, then open the Classify tab.</li></ol>
+      <span class="where">In the course: slides 03 · nb02, “Extracting embeddings” and “Classification with embeddings”</span></div>
+    <div class="grid2">
+      <div class="card"><h3>Which amino acids does the model treat alike? (similarity of their input vectors)</h3><div class="wrow"><span>Weights</span><div class="seg wsel"><button data-w="trained">after training</button><button data-w="random">before training (random)</button></div></div><div id="aamap"></div>
+        <div style="max-width:240px;margin-top:10px"><div class="ramp"></div><div class="rampl"><span>0 or less</span><span id="aamax"></span></div></div>
+        <p class="note" id="aanote"></p></div>
+      <div class="card"><h3>Protein embeddings (PCA), course dataset</h3><div class="legend" id="protlegend"></div><div id="protmap"></div>
+        <p class="note">Hover for details, click a point to load that protein. The diamond is the sequence in the box above.</p></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-att">
+    <h2>Who looks at whom <span class="nb">nb02 · attention</span></h2>
+    <p class="lede">Each of the 4 layers has 4 attention heads. A row is the residue asking the question, a column is the residue it looks at. Switch to the decoder to see the single difference between the two models: it may only look to its left, so the upper triangle is empty.</p>
+    <div class="try"><b>Try this</b><ol>
+      <li>Find a head with a diagonal band: each residue looks at its neighbours. Find one with vertical stripes: every residue looks at the same few positions. Hover to see which residues those are.</li>
+      <li>Switch to the decoder. The empty upper triangle is the one line of <code>model.py</code> that separates the two models.</li>
+      <li>Switch the weights to “before training”. Which patterns were learned?</li>
+      <li>Before reading biology into a single head, recall the cautions from the lecture about interpreting attention.</li></ol>
+      <span class="where">In the course: slides 03 · nb02, “Extracting attention weights”</span></div>
+    <div class="controls">
+      <div><label>Model</label><div class="seg" id="attmodel"><button data-m="encoder">Encoder (masked LM)</button><button data-m="decoder">Decoder (generator)</button></div></div>
+      <div><label>Weights</label><div class="seg wsel"><button data-w="trained">after training</button><button data-w="random">before training (random)</button></div></div>
+      <div style="min-width:220px"><label>Colour: attention weight, per head (square-root scale)</label><div class="ramp" style="margin-top:8px"></div><div class="rampl"><span>0</span><span id="rampmax"></span></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>All heads (click one). “dist” = average distance, in residues, between a query and what it attends to</h3><div class="heads" id="heads"></div></div>
+      <div class="card"><h3 id="atttitle"></h3><canvas id="attBig"></canvas><p class="note">Rows: query, top to bottom. Columns: key, left to right. First and last positions are the special tokens. Hover for values.</p></div>
+    </div>
+  </section>
+
+  <section role="tabpanel" id="p-class">
+    <h2>Cytoplasm or membrane? <span class="nb">nb02 · nb03 · using embeddings for a task</span></h2>
+    <p class="lede">The language model stays frozen. A logistic regression on top of its protein embedding does the classifying, as in nb02. Here it was fitted on 6 000 labelled bacterial proteins from UniProt and tested on the 120 course proteins, which it never saw. Because the head is linear and the protein embedding is an average, the decision splits exactly into one contribution per residue.</p>
+    <div class="try"><b>Try this</b><ol>
+      <li>Compare the contribution track with the hydrophobicity track below it. Where do they agree? The model was never given a hydrophobicity scale.</li>
+      <li>Pick <code>YFJS_ECOLI</code> (a lipoprotein) from the examples. The model gets it wrong. What is it reacting to, and what would it need to know?</li>
+      <li>Paste a protein from another kingdom. The head still answers with confidence. Why should you distrust it?</li></ol>
+      <span class="where">In the course: slides 04 (fine-tuning) · nb02, “Classification with embeddings” · nb03, “Why fine-tune?”</span></div>
+    <div class="grid2">
+      <div class="card"><h3>Prediction for the current sequence</h3><div id="verdict"></div></div>
+      <div class="card"><h3>Same recipe, four representations (tested on the 120 course proteins)</h3><div id="metrics"></div></div>
+    </div>
+    <div class="card" style="margin-top:16px"><h3>Contribution of each residue to the decision</h3><div class="legend" id="contriblegend"></div><div id="contrib"></div>
+      <p class="note" style="margin:2px 0 0">A bar ending in a dark cap is cut off at the axis limit; hover for its value.</p>
+      <h3 style="margin-top:14px">Hydrophobicity (Kyte–Doolittle, 11-residue window) — computed from the sequence, for comparison</h3><div id="hydro"></div></div>
+  </section>
+
+  <section role="tabpanel" id="p-gen">
+    <h2>Writing new sequences <span class="nb">nb04 · conditional generation</span></h2>
+    <p class="lede">The decoder writes one residue at a time, each drawn from its prediction given everything written so far. As in nb04, a prompt steers it. Here the prompt is a single control tag instead of a reaction. Each result is then scored the way nb04 does (perplexity) and passed to the classifier of the previous tab, which was trained separately.</p>
+    <div class="try"><b>Try this</b><ol>
+      <li>Generate three sequences with <code>&lt;memb&gt;</code>, then three with <code>&lt;cyto&gt;</code>. Compare the hydrophobicity profiles and what the classifier says.</li>
+      <li>Lower the temperature to 0.3, then raise it to 1.5. What happens to the sequence and to its perplexity?</li>
+      <li>Low perplexity means “typical for this model”. Why is that not the same as “a good protein”? (nb04 lists what else must be checked.)</li></ol>
+      <span class="where">In the course: nb04, “How generation actually works” and “Scoring the designs: conditional perplexity”</span></div>
+    <div class="controls">
+      <div><label>Control tag</label><div class="seg" id="gentag"><button data-t="<memb>">&lt;memb&gt; membrane</button><button data-t="<cyto>">&lt;cyto&gt; cytoplasm</button><button data-t="<cls>">none</button></div></div>
+      <div><label for="temp">Temperature <b id="tempv"></b></label><input id="temp" type="range" min="0.3" max="1.5" step="0.05" value="1" style="display:block;margin-top:10px;width:160px"></div>
+      <div><label for="prefix">Start with (optional)</label><input id="prefix" type="text" placeholder="e.g. MK" style="font-family:var(--mono)"></div>
+      <button id="genbtn">Generate</button>
+    </div>
+    <div class="card"><div id="gens"><p class="note" style="margin:0">Nothing generated yet. Try the same tag a few times, then the other one, and compare the hydrophobicity profiles.</p></div></div>
+    <p class="note">These are samples from a toy model. They look protein-like to the statistics above; nothing here says they would fold or function. nb04 lists the checks a real design has to pass.</p>
+  </section>
+
+  <section role="tabpanel" id="p-about">
+    <h2>How it was made, and what it is not <span class="nb">train it yourself</span></h2>
+    <p class="lede">Two models share one architecture (<code>model.py</code>, about 100 lines). The only difference is the attention mask and the training task.</p>
+    <div class="grid2">
+      <div class="card"><h3>Encoder: masked language modelling</h3><div id="curve-encoder"></div></div>
+      <div class="card"><h3>Decoder: next-token prediction</h3><div id="curve-decoder"></div></div>
+    </div>
+    <p class="note">Perplexity on 2 000 held-out sequences: roughly “how many amino acids the model is still hesitating between”. 20 is a blind guess. The two tasks are different, so the two panels should not be compared with each other.</p>
+    <div class="card" style="margin-top:16px" id="aboutcard"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</div>
+<div id="tip"></div>
+<script src="weights.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

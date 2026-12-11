@@ -1,0 +1,12 @@
+{
+ "pad_token": "<pad>",
+ "cls_token": "<cls>",
+ "bos_token": "<cls>",
+ "eos_token": "<eos>",
+ "mask_token": "<mask>",
+ "unk_token": "<mask>",
+ "additional_special_tokens": [
+  "<cyto>",
+  "<memb>"
+ ]
+}

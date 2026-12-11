@@ -1,0 +1,516 @@
+1
+00:00:00,700 --> 00:00:04,037
+Mini Protein LM is a small companion to this
+course.
+
+2
+00:00:04,037 --> 00:00:09,683
+It is a protein language model, small enough
+that you can read all of its code, train it
+
+3
+00:00:09,683 --> 00:00:14,303
+yourself in about twenty minutes, and then run
+it by opening a web page.
+
+4
+00:00:14,303 --> 00:00:17,961
+No installation, no server, and nothing is sent
+anywhere.
+
+5
+00:00:17,961 --> 00:00:23,543
+In the next few minutes I will show you how it
+is built, and how each part of it points
+
+6
+00:00:23,543 --> 00:00:26,110
+back to a notebook you have already run.
+
+7
+00:00:27,933 --> 00:00:34,031
+Start with what the course gives you: four
+notebooks, and four pretrained models.
+
+8
+00:00:34,031 --> 00:00:40,431
+Notebook one loads the Nucleotide Transformer
+and DNABERT-2, to look at tokenization.
+
+9
+00:00:40,431 --> 00:00:44,421
+Notebook two uses ESM-2 for embeddings and
+attention.
+
+10
+00:00:44,421 --> 00:00:47,960
+Notebook three fine-tunes DNABERT on promoters.
+
+11
+00:00:47,960 --> 00:00:51,348
+Notebook four generates enzymes with REXzyme.
+
+12
+00:00:51,348 --> 00:00:53,757
+Every one of them is downloaded.
+
+13
+00:00:53,757 --> 00:00:56,317
+The lecture can open these models.
+
+14
+00:00:56,317 --> 00:01:00,759
+You can look at their attention and probe their
+embeddings.
+
+15
+00:01:00,759 --> 00:01:07,460
+But the one step you cannot watch is the step
+that made them language models in the first
+
+16
+00:01:07,460 --> 00:01:07,912
+place.
+
+17
+00:01:07,912 --> 00:01:13,483
+Pretraining happened months ago, on a cluster,
+on data you cannot inspect.
+
+18
+00:01:15,300 --> 00:01:17,714
+This app fills exactly that gap.
+
+19
+00:01:17,714 --> 00:01:24,354
+One model, eight hundred and forty thousand
+parameters, trained from scratch on your own
+
+20
+00:01:24,354 --> 00:01:24,957
+machine.
+
+21
+00:01:24,957 --> 00:01:31,521
+Six tabs cover the same six ideas as the course:
+tokens, masked prediction, embeddings,
+
+22
+00:01:31,521 --> 00:01:34,690
+attention, classification, and generation.
+
+23
+00:01:34,690 --> 00:01:41,027
+The same set of weights sits behind all six, so
+when you change the model, every tab
+
+24
+00:01:41,027 --> 00:01:42,235
+changes with it.
+
+25
+00:01:42,235 --> 00:01:48,497
+Each tab also carries three experiments to try,
+and tells you which slide and which
+
+26
+00:01:48,497 --> 00:01:50,760
+notebook the topic comes from.
+
+27
+00:01:52,567 --> 00:01:57,777
+Here is the architecture, and this is the slide
+worth remembering.
+
+28
+00:01:57,777 --> 00:02:04,408
+There is one class, ninety-five lines of
+PyTorch: four layers, four heads, width one
+
+29
+00:02:04,408 --> 00:02:06,382
+hundred and twenty-eight.
+
+30
+00:02:06,382 --> 00:02:09,224
+From that one class come two models.
+
+31
+00:02:09,224 --> 00:02:13,486
+The encoder may look at every residue in the
+sequence.
+
+32
+00:02:13,486 --> 00:02:20,039
+It is trained to recover residues that you hide,
+the same recipe as BERT and ESM-2.
+
+33
+00:02:20,039 --> 00:02:23,038
+The decoder may only look to its left.
+
+34
+00:02:23,038 --> 00:02:28,485
+It is trained to predict the next residue, like
+GPT and like REXzyme.
+
+35
+00:02:28,485 --> 00:02:35,432
+In the code, the difference between them is one
+line: the decoder adds minus infinity to
+
+36
+00:02:35,432 --> 00:02:38,669
+the upper triangle of the attention mask.
+
+37
+00:02:38,669 --> 00:02:40,090
+That is all it is.
+
+38
+00:02:40,090 --> 00:02:45,852
+Encoder-only and decoder-only sound like
+different worlds in the lecture.
+
+39
+00:02:45,852 --> 00:02:47,747
+They are one line apart.
+
+40
+00:02:49,567 --> 00:02:52,354
+Four commands make the whole thing.
+
+41
+00:02:52,354 --> 00:02:59,203
+The first downloads about sixty thousand
+reviewed bacterial proteins from UniProt, and
+
+42
+00:02:59,203 --> 00:03:06,449
+removes the hundred and twenty proteins of the
+course dataset first, so that they stay held
+
+43
+00:03:06,449 --> 00:03:06,768
+out.
+
+44
+00:03:06,768 --> 00:03:12,660
+The second trains the encoder, and then, with
+one extra flag, the decoder.
+
+45
+00:03:12,660 --> 00:03:16,005
+About twenty minutes each on a laptop GPU.
+
+46
+00:03:16,005 --> 00:03:22,535
+The third rounds the weights to sixteen-bit
+floats, encodes them as text, fits the
+
+47
+00:03:22,535 --> 00:03:28,189
+classifier head, and writes a single file of
+four and a half megabytes.
+
+48
+00:03:28,189 --> 00:03:30,419
+Then you open the HTML file.
+
+49
+00:03:30,419 --> 00:03:37,267
+That is the whole pipeline, and you can run it
+again after changing anything you like.
+
+50
+00:03:39,067 --> 00:03:41,799
+Inside the page there is no framework.
+
+51
+00:03:41,799 --> 00:03:47,765
+The weights arrive as base sixty-four text and
+are decoded once into a typed array.
+
+52
+00:03:47,765 --> 00:03:54,307
+The forward pass — layer norm, queries times
+keys, softmax, times values, feed-forward — is
+
+53
+00:03:54,307 --> 00:04:00,201
+written as plain loops in a hundred and
+eighty-six lines of JavaScript, which is a
+
+54
+00:04:00,201 --> 00:04:02,933
+line-by-line port of the Python model.
+
+55
+00:04:02,933 --> 00:04:06,599
+You could use ONNX or transformers dot J S
+instead.
+
+56
+00:04:06,599 --> 00:04:09,618
+It would be faster, and completely opaque.
+
+57
+00:04:09,618 --> 00:04:11,775
+That would defeat the purpose.
+
+58
+00:04:11,775 --> 00:04:18,029
+And it is checked: nine quantities compared
+against PyTorch, with a worst difference of
+
+59
+00:04:18,029 --> 00:04:22,917
+about ten to the minus five, which is only the
+sixteen-bit rounding.
+
+60
+00:04:24,733 --> 00:04:27,902
+Now, what can you actually see with it?
+
+61
+00:04:27,902 --> 00:04:34,809
+This is the similarity between the twenty amino
+acid vectors that the model looks up.
+
+62
+00:04:34,809 --> 00:04:37,165
+On the left, before training.
+
+63
+00:04:37,165 --> 00:04:38,790
+On the right, after.
+
+64
+00:04:38,790 --> 00:04:46,185
+The letters are ordered by chemical group, and
+the orange boxes mark the same six groups in
+
+65
+00:04:46,185 --> 00:04:47,322
+both pictures.
+
+66
+00:04:47,322 --> 00:04:50,085
+Before training, there is nothing.
+
+67
+00:04:50,085 --> 00:04:55,448
+After twenty minutes: isoleucine, leucine and
+valine sit together.
+
+68
+00:04:55,448 --> 00:04:59,674
+Phenylalanine, tyrosine and tryptophan sit
+together.
+
+69
+00:04:59,674 --> 00:05:02,680
+Aspartate and glutamate sit together.
+
+70
+00:05:02,680 --> 00:05:04,224
+Put a number on it.
+
+71
+00:05:04,224 --> 00:05:11,212
+The mean similarity inside a chemical group goes
+from zero to plus zero point one one,
+
+72
+00:05:11,212 --> 00:05:14,381
+while across groups it stays near zero.
+
+73
+00:05:14,381 --> 00:05:17,713
+Nobody gave this model a chemistry table.
+
+74
+00:05:17,713 --> 00:05:22,263
+It only ever saw which residues occur in which
+contexts.
+
+75
+00:05:24,067 --> 00:05:27,768
+The second thing you can see is what scale buys.
+
+76
+00:05:27,768 --> 00:05:30,312
+Same task, cytoplasm or membrane.
+
+77
+00:05:30,312 --> 00:05:32,162
+Same linear head on top.
+
+78
+00:05:32,162 --> 00:05:35,092
+Same hundred and twenty test proteins.
+
+79
+00:05:35,092 --> 00:05:37,559
+Only the representation changes.
+
+80
+00:05:37,559 --> 00:05:41,337
+Amino acid composition alone gets eighty
+percent.
+
+81
+00:05:41,337 --> 00:05:47,582
+The same mini encoder with random weights gets
+eighty-six, so some of that is the
+
+82
+00:05:47,582 --> 00:05:50,511
+architecture rather than the training.
+
+83
+00:05:50,511 --> 00:05:51,976
+Pretrained, ninety.
+
+84
+00:05:51,976 --> 00:05:55,831
+ESM-2, nine times larger, ninety-seven and a
+half.
+
+85
+00:05:55,831 --> 00:06:02,847
+Read it downwards and you have the argument for
+pretraining, and for scale, in one picture.
+
+86
+00:06:02,847 --> 00:06:04,851
+Then read the orange line.
+
+87
+00:06:04,851 --> 00:06:11,713
+A hundred and twenty proteins means one protein
+is nearly a point, and relatives of these
+
+88
+00:06:11,713 --> 00:06:16,647
+proteins sit in the training data of every row,
+including ESM-2.
+
+89
+00:06:18,467 --> 00:06:20,774
+The third thing is steering.
+
+90
+00:06:20,774 --> 00:06:27,858
+The decoder was trained with a control tag at
+the front, either cytoplasm or membrane.
+
+91
+00:06:27,858 --> 00:06:33,871
+That is the same idea as the reaction prompt of
+REXzyme in notebook four.
+
+92
+00:06:33,871 --> 00:06:41,203
+Twenty sequences per setting, scored by the
+classifier from the previous tab, which never
+
+93
+00:06:41,203 --> 00:06:42,685
+saw the generator.
+
+94
+00:06:42,685 --> 00:06:48,534
+With the membrane tag, sixteen out of twenty
+come back called membrane.
+
+95
+00:06:48,534 --> 00:06:50,017
+With no tag, five.
+
+96
+00:06:50,017 --> 00:06:52,982
+With the cytoplasm tag, none at all.
+
+97
+00:06:52,982 --> 00:06:54,877
+One token at the front.
+
+98
+00:06:54,877 --> 00:06:56,607
+Nothing else changed.
+
+99
+00:06:58,433 --> 00:07:02,983
+And the limits, which are on the slide and not
+in a footnote.
+
+100
+00:07:02,983 --> 00:07:09,249
+This is not a research model: the smallest ESM-2
+is ten times larger and saw about a
+
+101
+00:07:09,249 --> 00:07:11,487
+thousand times more sequences.
+
+102
+00:07:11,487 --> 00:07:17,977
+This is not an unseen test: homologues of the
+test proteins are in everybody's training
+
+103
+00:07:17,977 --> 00:07:18,350
+data.
+
+104
+00:07:18,350 --> 00:07:25,138
+These are not designed proteins: the generated
+sequences are untested samples, and notebook
+
+105
+00:07:25,138 --> 00:07:29,092
+four lists the checks that a real design has to
+pass.
+
+106
+00:07:29,092 --> 00:07:35,731
+Every one of those sentences is also printed in
+the app itself, on the tab it applies to.
+
+107
+00:07:35,731 --> 00:07:39,013
+For real work, use the models of the course.
+
+108
+00:07:39,013 --> 00:07:41,400
+Being small is the feature here.
+
+109
+00:07:41,400 --> 00:07:43,563
+Being right is not the claim.
+
+110
+00:07:45,367 --> 00:07:50,871
+It lives in one folder, called mini L L M, next
+to the notebooks.
+
+111
+00:07:50,871 --> 00:07:55,868
+Four commands rebuild it, and then you open
+index dot html.
+
+112
+00:07:55,868 --> 00:08:03,574
+Every number in these slides was computed from
+the files in that folder by a script, rather
+
+113
+00:08:03,574 --> 00:08:09,417
+than typed in, so if you retrain the model the
+slides change with it.
+
+114
+00:08:09,417 --> 00:08:11,957
+Open it, break it, retrain it.
+

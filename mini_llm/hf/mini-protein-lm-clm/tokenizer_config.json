@@ -1,0 +1,16 @@
+{
+ "tokenizer_class": "PreTrainedTokenizerFast",
+ "model_max_length": 302,
+ "pad_token": "<pad>",
+ "cls_token": "<cls>",
+ "bos_token": "<cls>",
+ "eos_token": "<eos>",
+ "sep_token": "<eos>",
+ "mask_token": "<mask>",
+ "unk_token": "<mask>",
+ "additional_special_tokens": [
+  "<cyto>",
+  "<memb>"
+ ],
+ "clean_up_tokenization_spaces": false
+}

@@ -1,0 +1,14 @@
+{
+ "slide": 9,
+ "text_sha256": "5fd54648051b86e509d33255ee1577b41ff8d041a353e23e7623b444d1868f00",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 9 — steering the generator",
+ "made_at": "2026-12-11T14:41:07",
+ "spoken_characters": 391,
+ "seconds": 38.14,
+ "audio_tokens": 954,
+ "text_tokens": 106,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

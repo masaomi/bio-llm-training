@@ -1,0 +1,14 @@
+{
+ "slide": 10,
+ "text_sha256": "e0c0bdc9cc3d71c1fd6c8e91af27a1958988384cd434b8908ab4555849f83c19",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 10 — the limits",
+ "made_at": "2026-12-11T14:41:20",
+ "spoken_characters": 503,
+ "seconds": 45.13,
+ "audio_tokens": 1129,
+ "text_tokens": 140,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

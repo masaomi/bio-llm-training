@@ -1,0 +1,14 @@
+{
+ "slide": 8,
+ "text_sha256": "0272dfba83f9cb7a8527754aeb3eda0b293327c742c04b2c4227e06ecf3fe0fb",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 8 — what scale buys",
+ "made_at": "2026-12-11T14:40:55",
+ "spoken_characters": 581,
+ "seconds": 52.58,
+ "audio_tokens": 1315,
+ "text_tokens": 155,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}

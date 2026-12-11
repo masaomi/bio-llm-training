@@ -1,0 +1,14 @@
+{
+ "slide": 1,
+ "text_sha256": "5bebc4710e27ebd10b205b11653f1a85f12b59a295d583c503b50e8699559db4",
+ "model": "gemini-3.8-flash-tts",
+ "voice": "Charon",
+ "style": "calm, clear explanatory narration, unhurried",
+ "heading": "Slide 1 — cover",
+ "made_at": "2026-12-11T14:39:11",
+ "spoken_characters": 323,
+ "seconds": 25.41,
+ "audio_tokens": 636,
+ "text_tokens": 93,
+ "endpoint": "https://generativelanguage.googleapis.com/v1beta/interactions"
+}
