@@ -675,7 +675,10 @@ def a5():
                   f'<a href="{GH}/slides/{f}_notes.md" target="_blank">notes</a> — {t}</div>' for n, f, t in sl)
     body = (f'<div class="two"><div class="box"><h3>Course material</h3><div class="src" style="columns:1">{sls}{nbs}'
             f'<div style="margin-top:6px"><a href="https://github.com/sib-swiss/bio-llm-training" target="_blank">'
-            f'github.com/sib-swiss/bio-llm-training</a> — CC BY 4.0</div></div></div>'
+            f'github.com/sib-swiss/bio-llm-training</a> — CC BY 4.0</div>'
+            f'<div style="margin-top:6px">Written and taught by <b>Wandrille Duchemin</b>, '
+            f'SIB Swiss Institute of Bioinformatics. This deck and the app are an unofficial '
+            f'addition by a participant.</div></div></div>'
             f'<div class="box"><h3>The app, file by file</h3><div class="src" style="columns:1">'
             f'<div><code>model.py</code> — the architecture, {F["model_py_lines"]} lines</div>'
             f'<div><code>fetch_data.py</code> — the UniProt query</div>'
